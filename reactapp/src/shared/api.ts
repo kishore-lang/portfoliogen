@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  // baseURL proxied by Vite: '/api' -> http://localhost:8080
-  // We keep relative paths in calls, vite.config.ts proxy handles it
+  // In dev, keep baseURL empty so Vite proxy (vite.config.ts) handles '/api' -> http://localhost:8080
+  // In prod, set VITE_API_URL to your backend origin (e.g., https://api.example.com)
+  baseURL: (import.meta as any)?.env?.VITE_API_URL || ''
 })

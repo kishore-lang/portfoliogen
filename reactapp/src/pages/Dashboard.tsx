@@ -26,12 +26,14 @@ export default function Dashboard() {
     let cancelled = false
     ;(async () => {
       try {
-        const res = await api.get(`/api/profile/${userId}`)
-        if (!cancelled && res.data) setProfile({
-          id: res.data.id,
-          name: res.data.name ?? '',
-          headline: res.data.headline ?? '',
-          about: res.data.about ?? ''
+        const res = await api.get(`/api/portfolio/${userId}`)
+        // Backend returns stored JSON string. Parse safely.
+        const content = typeof res.data === 'string' ? (() => { try { return JSON.parse(res.data) } catch { return {} } })() : res.data
+        if (!cancelled && content) setProfile({
+          id: content.id,
+          name: content.name ?? '',
+          headline: content.headline ?? '',
+          about: content.about ?? ''
         })
       } catch {}
       finally {
@@ -49,8 +51,9 @@ export default function Dashboard() {
     if (!userId) { setError('Not authenticated'); return }
     setSaving(true)
     try {
-      const res = await api.put(`/api/profile/${userId}`, profile)
-      setProfile(res.data)
+      const res = await api.put(`/api/portfolio/${userId}/update`, { content: profile })
+      // Response is Portfolio entity with contentJson; reflect saved state locally
+      setProfile(p => ({ ...p }))
       setSaved(true)
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Save failed')
